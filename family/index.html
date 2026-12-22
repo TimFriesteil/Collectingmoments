@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Family – Collecting Moments</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--soft:#fafaf9;--line:#ececea;--ink:#292929;--text:#525252;--mute:#73736f;--dark:#333;--err:#b3261e;--r:10px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:17px/1.5 "League Spartan",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header{height:64px;display:flex;align-items:center;gap:22px;padding:0 24px;background:var(--soft);border-bottom:1px solid var(--line)}
+.logo{text-decoration:none;color:var(--ink);font-weight:600;font-size:17px;line-height:.92;letter-spacing:-.2px}
+#logout{margin-left:auto;background:none;border:0;cursor:pointer;font-size:15px;min-height:44px}
+#logout:hover{color:var(--ink);text-decoration:underline}
+h1{font-size:38px;line-height:1.02;letter-spacing:-1px;color:var(--ink);font-weight:700;margin:0 0 8px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+#login{max-width:400px;margin:0 auto;padding:14vh 24px 40px}
+#login label.f{display:block;font-weight:600;font-size:15px;color:var(--ink);margin:24px 0 6px}
+.field{width:100%;height:46px;border:1px solid #cfcfcc;border-radius:var(--r);padding:2px 14px 0;background:var(--soft);font-size:16px}
+.keep{display:flex;gap:10px;align-items:center;margin:14px 0 18px;font-size:15px;cursor:pointer}
+.keep input{width:18px;height:18px;margin:0 0 3px;accent-color:var(--dark)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:3px 18px 0;border-radius:var(--r);border:0;background:var(--dark);color:#fff;text-decoration:none;cursor:pointer;font-size:16px}
+.btn:disabled{opacity:.6;cursor:default}
+#login .btn{width:100%}
+#msg{min-height:1.5em;margin:12px 0 0;font-size:15px;color:var(--err)}
+
+#app{max-width:1200px;margin:0 auto;padding:36px 24px 60px}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
+.top .field{max-width:320px}
+#count{margin:0;font-size:15px;color:var(--mute)}
+h2{font-size:22px;font-weight:600;color:var(--ink);margin:34px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+.card{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;border-radius:12px}
+.thumb{display:block;position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb::after{content:"";position:absolute;left:50%;top:50%;border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;transform:translate(-40%,-50%);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.card b{display:block;margin-top:10px;font-size:18px;line-height:1.2;font-weight:600;color:var(--ink)}
+.card:hover b{text-decoration:underline}
+.card small{display:block;font-size:14.5px;color:var(--mute);margin-top:3px}
+.empty{padding:40px 0;color:var(--mute)}
+
+dialog{border:0;padding:0;width:min(1000px,94vw);background:#111;border-radius:14px;overflow:hidden}
+dialog::backdrop{background:rgba(20,20,20,.82)}
+#frame{aspect-ratio:16/9;background:#000}
+#frame iframe{width:100%;height:100%;border:0;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px 12px}
+.bar h3{margin:0;color:#fff;font-size:19px;font-weight:600;flex:1 1 240px}
+.bar .btn{font-size:15px;background:transparent;border:1px solid #666;color:#ddd}
+.bar .btn.light{background:#fff;color:var(--ink);border-color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/" aria-label="Collecting Moments – Start">collecting<br>moments</a>
+  <button id="logout" type="button" hidden>Abmelden</button>
+</header>
+
+<form id="login">
+  <h1>Family</h1>
+  <p style="margin:0">Unsere Familienvideos. Bitte gib das Familienpasswort ein.</p>
+  <label class="f" for="pw">Passwort</label>
+  <input class="field" id="pw" type="password" autocomplete="current-password" required>
+  <label class="keep"><input type="checkbox" id="keep"> Auf diesem Gerät merken</label>
+  <button class="btn" id="go">Öffnen</button>
+  <p id="msg" role="alert"></p>
+</form>
+
+<main id="app" hidden>
+  <div class="top">
+    <div><h1>Family</h1><p id="count" aria-live="polite"></p></div>
+    <input class="field" id="q" type="search" placeholder="Video suchen …" aria-label="Video suchen">
+  </div>
+  <div id="list"></div>
+</main>
+
+<dialog id="player" aria-labelledby="ptitle">
+  <div id="frame"></div>
+  <div class="bar">
+    <h3 id="ptitle"></h3>
+    <button class="btn" id="pswitch" type="button"></button>
+    <a class="btn" id="pext" target="_blank" rel="noopener">Auf YouTube</a>
+    <button class="btn light" id="pclose" type="button">Schließen</button>
+  </div>
+</dialog>
+
+<script>
+{
+// Web-App-Link des Google Scripts. Darf öffentlich sein: Ohne Passwort liefert er nichts.
+const API_URL = 'https://script.google.com/macros/s/AKfycbxd71vP6lwa_4FDE2siMe69EEJjc5JgYTltJRpAkV5XiB9UnCxcNtphsKD8eUANAWEX/exec';
+const KEY = 'cm-family';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(){ try { return localStorage.getItem(KEY) || ''; } catch { return ''; } },
+  set(v){ try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} }
+};
+const FEHLER = {
+  passwort:'Das Passwort stimmt nicht.',
+  gesperrt:'Zu viele Fehlversuche. Bitte probier es in 10 Minuten noch einmal.',
+  einrichtung:'Im Google Script ist noch kein gültiges Passwort hinterlegt (mindestens 12 Zeichen).'
+};
+const MON = ['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+let videos = [];
+
+const ytId = u => (String(u).match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/) || [])[1] || '';
+const datum = m => { const x = m.match(/^(\d{4})-(\d{1,2})$/); return x && MON[x[2]-1] ? `${MON[x[2]-1]} ${x[1]}` : m; };
+const jahr = m => (m.match(/\d{4}/) || ['Ohne Datum'])[0];
+
+async function laden(passwort, merken){
+  $('go').disabled = true; $('go').textContent = 'Wird geöffnet …'; $('msg').textContent = '';
+  try {
+    // Ohne eigenen Content-Type (text/plain), sonst blockt Google die Anfrage (CORS-Preflight)
+    const res = await fetch(API_URL, {method:'POST', body:JSON.stringify({passwort})});
+    const d = await res.json();
+    if (!d.ok){
+      if (d.fehler === 'passwort') store.set('');
+      $('msg').textContent = FEHLER[d.fehler] || 'Das hat nicht geklappt. Bitte probier es noch einmal.';
+      return;
+    }
+    store.set(merken ? passwort : '');
+    videos = d.videos.map(v => ({...v, id:ytId(v.video), id2:ytId(v.video2)})).filter(v => v.id)
+      .sort((a,b) => b.monat.localeCompare(a.monat));
+    $('pw').value = ''; $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
+    zeigen();
+  } catch (e){
+    console.warn(e);
+    $('msg').textContent = 'Keine Verbindung. Bitte probier es noch einmal.';
+  } finally { $('go').disabled = false; $('go').textContent = 'Öffnen'; }
+}
+
+function zeigen(){
+  const q = $('q').value.trim().toLowerCase();
+  const vis = videos.map((v,i) => ({v,i})).filter(({v}) => (v.titel+' '+v.text+' '+datum(v.monat)).toLowerCase().includes(q));
+  $('count').textContent = `${vis.length} ${vis.length===1?'Video':'Videos'}`;
+  const gruppen = new Map();
+  vis.forEach(x => { const j = jahr(x.v.monat); if (!gruppen.has(j)) gruppen.set(j, []); gruppen.get(j).push(x); });
+  $('list').innerHTML = vis.length ? [...gruppen].map(([j,xs]) => `<h2>${esc(j)}</h2><div class="grid">${xs.map(({v,i}) =>
+    `<button class="card" type="button" data-i="${i}"><span class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt=""></span><b>${esc(v.titel)}</b><small>${esc([datum(v.monat), v.text].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>`).join('')
+    : '<p class="empty">Keine Videos gefunden.</p>';
+}
+
+function play(v, zweites){
+  const id = zweites ? v.id2 : v.id;
+  $('frame').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(v.titel)}"></iframe>`;
+  $('ptitle').textContent = v.titel + (zweites ? ' (2. Video)' : '');
+  $('pext').href = 'https://www.youtube.com/watch?v=' + id;
+  $('pswitch').hidden = !v.id2;
+  $('pswitch').textContent = zweites ? '1. Video ansehen' : '2. Video ansehen';
+  $('pswitch').onclick = () => play(v, !zweites);
+  if (!$('player').open) $('player').showModal();
+}
+
+$('login').addEventListener('submit', e => { e.preventDefault(); laden($('pw').value.trim(), $('keep').checked); });
+$('logout').onclick = () => { store.set(''); location.reload(); };
+$('q').addEventListener('input', zeigen);
+$('list').addEventListener('click', e => { const c = e.target.closest('[data-i]'); if (c) play(videos[c.dataset.i], false); });
+$('pclose').onclick = () => $('player').close();
+$('player').addEventListener('close', () => $('frame').innerHTML = '');
+$('player').addEventListener('click', e => { if (e.target === $('player')) $('player').close(); });
+
+const gemerkt = store.get();
+if (gemerkt) laden(gemerkt, true);
+}
+</script>
+</body>
+</html>
