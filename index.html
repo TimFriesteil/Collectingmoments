@@ -205,11 +205,37 @@ document.getElementById('totals').textContent = `${places.length} Orte · ${vide
 
 // helpers
 const ytId = m => m && m.yt;
+const vimeoThumbs = (() => {
+  try { const c = JSON.parse(localStorage.getItem('vimeoThumbs')); if (c && c.urls && Date.now() - c.t < 7*864e5) return c.urls; } catch(e){}
+  return {};
+})();
 const thumbOf = v => {
   const m = v.short || v.long;
   if (ytId(m)) return `https://i.ytimg.com/vi/${m.yt}/mqdefault.jpg`;
+  if (m && m.vimeo) return vimeoThumbs[m.vimeo] || null;
   return null;
 };
+// Vimeo: Vorschaubild-Adresse per oEmbed abfragen und 7 Tage im Browser merken
+async function loadVimeoThumbs(){
+  if (!online) return;
+  const ids = [...new Set(videos.map(v => v.short || v.long).filter(m => m && m.vimeo).map(m => m.vimeo))].filter(id => !vimeoThumbs[id]);
+  await Promise.all(ids.map(async id => {
+    try {
+      const res = await fetch('https://vimeo.com/api/oembed.json?dnt=1&width=640&url=' + encodeURIComponent('https://vimeo.com/' + id));
+      if (!res.ok) return;
+      const url = (await res.json()).thumbnail_url;
+      if (!/^https:\/\/i\.vimeocdn\.com\/[^"'<>\s]+$/.test(url || '')) return;
+      vimeoThumbs[id] = url;
+      document.querySelectorAll(`.ph[data-vimeo="${id}"]`).forEach(ph => {
+        const img = new Image(); img.alt = ''; img.onload = () => ph.replaceWith(img); img.src = url;
+      });
+    } catch(e){ /* Farbfläche bleibt stehen */ }
+  }));
+  if (ids.length) saveVimeoThumbs();
+}
+function saveVimeoThumbs(){
+  try { localStorage.setItem('vimeoThumbs', JSON.stringify({t:Date.now(), urls:vimeoThumbs})); } catch(e){}
+}
 const urlOf = m => !m ? '' : m.yt ? `https://www.youtube.com/watch?v=${m.yt}${m.t?`&t=${m.t}s`:''}` : m.vimeo ? `https://vimeo.com/${m.vimeo}` : m.url;
 const embedOf = m => m.yt ? `https://www.youtube-nocookie.com/embed/${m.yt}?autoplay=1&rel=0${m.t?`&start=${m.t}`:''}` : m.vimeo ? `https://player.vimeo.com/video/${m.vimeo}?autoplay=1` : null;
 const avatar = n => `<span class="av" style="background:${AVC[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length]}">${esc(n.slice(0,1))}</span>`;
@@ -250,9 +276,9 @@ function renderStat(){
 }
 
 function card(v){
-  const s = SPORTS[v.sport], th = thumbOf(v);
+  const s = SPORTS[v.sport], th = thumbOf(v), vm = (v.short || v.long || {}).vimeo;
   return `<div class="card" tabindex="0" role="button" data-v="${v.id}">
-    <div class="thumb">${th?`<img loading="lazy" src="${th}" alt="">`:`<span class="ph" style="background:${s.c}">${v.short&&v.short.vimeo?'Vimeo':''}</span>`}</div>
+    <div class="thumb">${th?`<img loading="lazy" src="${th}" alt="">`:`<span class="ph"${vm?` data-vimeo="${vm}"`:''} style="background:${s.c}">${vm?'Vimeo':''}</span>`}</div>
     <div>
       <h3>${esc(v.title)}</h3>
       <div class="where">${esc(v.place.name)}${v.year?' · '+v.year:''}</div>
@@ -360,7 +386,16 @@ list.addEventListener('mouseover', e => {
 });
 map.on('popupopen', e => e.popup.getElement().addEventListener('click', ev => { const b=ev.target.closest('[data-play]'); if (b) play(b.dataset.play); }));
 
+// gemerkte Vimeo-Adresse veraltet? Eintrag verwerfen und Farbfläche zeigen
+list.addEventListener('error', e => {
+  const c = e.target.tagName==='IMG' && e.target.closest('.card'); if (!c) return;
+  const v = videos.find(x=>x.id===c.dataset.v), m = v && (v.short || v.long); if (!m || !m.vimeo) return;
+  delete vimeoThumbs[m.vimeo]; saveVimeoThumbs();
+  e.target.parentNode.innerHTML = `<span class="ph" style="background:${SPORTS[v.sport].c}">Vimeo</span>`;
+}, true);
+
 render(true);
+loadVimeoThumbs();
 }
 
 // ---- Daten laden: live aus dem Google Sheet, sonst aus data.js ----
